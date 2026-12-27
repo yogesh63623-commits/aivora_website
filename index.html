@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aivora Eco Industries | Wholesale plates, cups, containers and napkins</title>
+<meta name="description" content="Wholesale paper and areca palm plates, bio cups, food containers, tissue napkins and non-woven bags. Request a bulk rate from Aivora Eco Industries.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <!-- SWAP LOGO: replace assets/logo.png -->
+  <a class="brand" href="#top"><img src="assets/logo.png" alt="Aivora Eco Industries"></a>
+  <nav>
+    <a href="#process">Our Process</a>
+    <a href="#products">Products</a>
+    <a href="#quote">Bulk Quote</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="story">
+    <section class="hero">
+      <h1><span>BUILT FOR</span> <span>EARTH.</span></h1>
+      <!-- SWAP MEDIA: assets/hero-plate.webp (transparent background) -->
+      <div class="plate"><img src="assets/hero-plate.webp" alt="Round areca palm leaf plate" width="820" height="834" fetchpriority="high"></div>
+      <div class="micro">
+        <p>Plastic-Free Areca Range.<br>Food-Grade.</p>
+        <p>Direct Wholesale.<br>Built for Scale.</p>
+      </div>
+    </section>
+
+    <section class="process" id="process" aria-label="Our process">
+      <div class="stages">
+        <!-- SWAP MEDIA: assets/process-1.webp, -2, -3 (portrait 4:5). Current images are AI-generated placeholders. -->
+        <article class="stage">
+          <figure><img src="assets/process-1.webp" alt="Bundles of dried areca palm leaf sheaths"></figure>
+          <div><h2>Raw Material Harvest</h2><p>Areca leaf sheaths and paper board are collected and sorted before anything is shaped.</p></div>
+        </article>
+        <article class="stage">
+          <figure><img src="assets/process-2.webp" alt="Heated press moulding a palm leaf plate"></figure>
+          <div><h2>Precision Pressing &amp; Moulding</h2><p>Heated moulds press each plate into shape and size, from 6″ to 12″.</p></div>
+        </article>
+        <article class="stage">
+          <figure><img src="assets/process-3.webp" alt="Cartons and wrapped plate stacks ready for dispatch"></figure>
+          <div><h2>Pack &amp; Dispatch</h2><p>Counted, packed and sent out in wholesale lots to your kitchen, store or event.</p></div>
+        </article>
+      </div>
+      <div class="progress" aria-hidden="true"><i></i><i></i><i></i></div>
+    </section>
+  </div>
+
+  <section class="catalog" id="products">
+    <h2>Pick your products</h2>
+    <p class="lead">Choose a size and request a rate. MOQ on request.</p>
+    <div class="tabs" role="group" aria-label="Filter products">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="plates" aria-pressed="false">Plates 6″–12″</button>
+      <button type="button" data-filter="cups" aria-pressed="false">Bio Cups 90–250ml</button>
+      <button type="button" data-filter="containers" aria-pressed="false">Food Containers 100–750ml</button>
+      <button type="button" data-filter="napkins" aria-pressed="false">Tissue Napkins</button>
+      <button type="button" data-filter="bags" aria-pressed="false">Non-Woven Bags</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="quote" id="quote">
+    <h2>Get your bulk rate</h2>
+    <p class="lead">Tell us what you need and how much. MOQ on request.</p>
+    <form id="form" novalidate>
+      <label>Full name<input name="name" autocomplete="name" required></label>
+      <label>Business name<input name="business" autocomplete="organization" required></label>
+      <label>Phone / WhatsApp<input name="phone" type="tel" autocomplete="tel" required></label>
+      <label>City and state<input name="city" autocomplete="address-level2" required></label>
+      <fieldset><legend>Products</legend><div class="checks" id="checks"></div></fieldset>
+      <fieldset class="radios"><legend>Need your brand printed?</legend>
+        <label><input type="radio" name="printing" value="Yes"> Yes</label>
+        <label><input type="radio" name="printing" value="No" checked> No</label>
+      </fieldset>
+      <label class="wide">Quantity and other details<textarea name="message" rows="3"></textarea></label>
+      <button class="send wide" type="submit">Send inquiry</button>
+      <p class="error wide" id="error" role="alert"></p>
+    </form>
+    <div class="done" id="done" role="status" tabindex="-1" hidden>
+      <h3>Inquiry sent</h3>
+      <p>We'll contact you soon. For a faster reply, message us on WhatsApp too.</p>
+      <a class="send" id="doneWa" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <button type="button" class="again" id="again">Send another inquiry</button>
+    </div>
+    <div class="direct">
+      <a href="https://wa.me/919043270243" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="tel:+919043270243">Call</a>
+      <a href="mailto:Sales@aivoraeco.com">Email</a>
+    </div>
+    <footer>
+      <p>+91 90432 70243<br>Sales@aivoraeco.com</p>
+      <p><a href="../">About us and custom printing</a><br><a href="https://www.google.com/maps/search/?api=1&amp;query=13.1518527,79.9091465" target="_blank" rel="noopener">Find our facility on Maps</a></p>
+    </footer>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

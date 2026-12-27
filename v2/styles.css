@@ -43,6 +43,10 @@ a{color:inherit}
 .progress i::after{content:"";position:absolute;inset:0;background:var(--kraft);transform-origin:left;transform:scaleX(var(--p,0))}
 
 section[id]{scroll-margin-top:var(--nav)}
+.ribbon{overflow:hidden;padding:36px 0;font:900 clamp(3rem,14vw,8rem)/1.05 var(--display);white-space:nowrap}
+.ribbon p{width:max-content}
+.ribbon p+p{color:var(--kraft)}
+.catalog,.quote{overflow:clip}
 .catalog{padding:64px 16px;max-width:1180px;margin:auto}
 .lead{margin:10px 0 20px;max-width:46ch}
 .tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 20px;padding:4px 16px 10px;scrollbar-width:none}

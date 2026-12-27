@@ -116,16 +116,20 @@ if (window.gsap && window.ScrollTrigger) {
     });
     /* ST MARKER 2: hero plate spins up, then the round forest-green wipe */
     tl.to(".plate", {rotation:100, scale:1.18, duration:1})
-      .to(".hero h1", {yPercent:-30, opacity:0, duration:.8}, 0)
+      .to(".hero h1 span:first-child", {xPercent:-60, opacity:0, duration:.8}, 0)
+      .to(".hero h1 span:last-child", {xPercent:60, opacity:0, duration:.8}, 0)
       .to(".micro", {opacity:0, duration:.4}, 0)
       .fromTo(".process", {clipPath:"circle(0% at 50% 58%)"}, {clipPath:"circle(130% at 50% 58%)", duration:1}, .5)
     /* ST MARKER 3: stage 1 harvest */
       .add("stage1")
       .to(bars[0], {"--p":1, duration:1})
+      .fromTo(stages[0].querySelector("img"), {scale:1.35}, {scale:1, duration:1}, "<")
+      .fromTo(stages[0].querySelector("h2"), {x:-60}, {x:0, duration:.5}, "<")
     /* ST MARKER 4: stage 2 pressing (image presses down into view) */
       .to(stages[0], {autoAlpha:0, yPercent:-8, duration:.3})
       .fromTo(stages[1], {autoAlpha:0}, {autoAlpha:1, duration:.3})
       .fromTo(stages[1].querySelector("figure"), {clipPath:"inset(0% 0% 100% 0%)"}, {clipPath:"inset(0% 0% 0% 0%)", duration:.6}, "<")
+      .fromTo(stages[1].querySelector("h2"), {scaleY:1.8, transformOrigin:"bottom"}, {scaleY:1, duration:.6}, "<")
       .to(bars[1], {"--p":1, duration:1}, "<")
     /* ST MARKER 5: stage 3 pack & dispatch drop */
       .to(stages[1], {autoAlpha:0, yPercent:-8, duration:.3})
@@ -138,10 +142,35 @@ if (window.gsap && window.ScrollTrigger) {
     return () => { document.documentElement.classList.remove("motion"); storyTrigger = null; };
   });
 
-  /* ST MARKER 6: product images drop in (runs only with motion on) */
+  /* ST MARKERS 6-9: each section below the story has its own scroll effect */
   mm.add("(prefers-reduced-motion: no-preference)", () => {
-    gsap.utils.toArray(".card img").forEach(img =>
-      gsap.from(img, {yPercent:-12, scale:.94, duration:.6, ease:"back.out(1.6)", scrollTrigger:{trigger:img.parentElement, start:"top 90%", once:true}}));
+    const scrub = (trigger, start = "top bottom", end = "bottom top") => ({trigger, start, end, scrub:0.5});
+    const once = (trigger, start = "top 88%") => ({trigger, start, once:true});
+
+    /* ST MARKER 6: ribbon rows cross each other */
+    gsap.fromTo(".ribbon p:first-child", {xPercent:0}, {xPercent:-35, ease:"none", scrollTrigger:scrub(".ribbon")});
+    gsap.fromTo(".ribbon p+p", {xPercent:-40}, {xPercent:-5, ease:"none", scrollTrigger:scrub(".ribbon")});
+
+    /* ST MARKER 7: products open like round plates, sliding in from alternate sides */
+    gsap.from(".catalog h2, .catalog .lead", {y:60, opacity:0, stagger:.12, duration:.7, ease:"power3.out", scrollTrigger:once(".catalog h2")});
+    gsap.from(".tabs button", {x:80, opacity:0, stagger:.06, duration:.5, ease:"back.out(1.6)", scrollTrigger:once(".tabs", "top 92%")});
+    gsap.utils.toArray(".card").forEach((card, i) => {
+      const img = card.querySelector("img");
+      gsap.timeline({scrollTrigger:once(card, "top 82%")})
+        .fromTo(img, {clipPath:"circle(12% at 50% 50%)", scale:1.25, rotation:i % 2 ? 6 : -6},
+                     {clipPath:"circle(80% at 50% 50%)", scale:1, rotation:0, duration:1, ease:"power3.out", clearProps:"clipPath,transform"})
+        .from(card.querySelectorAll("h3, .note, .row"), {x:i % 2 ? 50 : -50, opacity:0, stagger:.1, duration:.5}, .25);
+    });
+
+    /* ST MARKER 8: green inquiry band grows out of a card shape */
+    gsap.fromTo(".quote", {clipPath:"inset(0% 3.5% 0% 3.5% round 40px)"},
+      {clipPath:"inset(0% 0% 0% 0% round 0px)", ease:"none", scrollTrigger:scrub(".quote", "top bottom", "top 20%")});
+    gsap.from(".quote h2, .quote .lead", {x:-70, opacity:0, stagger:.12, duration:.7, ease:"power3.out", scrollTrigger:once(".quote h2")});
+    gsap.utils.toArray("#form > *:not(.error)").forEach(el =>
+      gsap.from(el, {y:40, opacity:0, duration:.5, ease:"power2.out", scrollTrigger:once(el, "top 94%")}));
+
+    /* ST MARKER 9: contact buttons pop in */
+    gsap.from(".direct a", {scale:.6, opacity:0, stagger:.12, duration:.5, ease:"back.out(2)", scrollTrigger:once(".direct", "top 96%")});
   });
   window.addEventListener("load", () => ScrollTrigger.refresh());
 }

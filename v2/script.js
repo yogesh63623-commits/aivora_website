@@ -18,7 +18,10 @@ const PRODUCTS = [
 
 const $ = s => document.querySelector(s);
 const form = $("#form"), grid = $("#grid"), checks = $("#checks"), story = $(".story");
-let storyTrigger = null;
+let storyTrigger = null, filterTl = null;
+const reveals = new Map(); // card -> its first-time scroll reveal
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const scrollStyle = () => reduceMotion.matches ? "auto" : "smooth";
 
 PRODUCTS.forEach((p, i) => {
   grid.insertAdjacentHTML("beforeend", `
@@ -45,16 +48,34 @@ grid.addEventListener("click", e => {
   box.value = size ? `${p.name} (${size})` : p.name;
   box.nextElementSibling.textContent = box.value;
   form.hidden = false; $("#done").hidden = true;
-  $("#quote").scrollIntoView({behavior:"smooth"});
+  $("#quote").scrollIntoView({behavior:scrollStyle()});
 });
 
-/* Filter tabs */
+/* Filter tabs: old cards lift out, new ones rise in */
 $(".tabs").addEventListener("click", e => {
   const tab = e.target.closest("button");
   if (!tab) return;
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", b === tab));
-  document.querySelectorAll(".card").forEach(c => c.hidden = tab.dataset.filter !== "all" && c.dataset.cat !== tab.dataset.filter);
-  if (window.ScrollTrigger) ScrollTrigger.refresh();
+  const cards = [...grid.children];
+  const apply = () => cards.forEach(c => c.hidden = tab.dataset.filter !== "all" && c.dataset.cat !== tab.dataset.filter);
+  const refresh = () => window.ScrollTrigger && ScrollTrigger.refresh();
+  if (filterTl) filterTl.kill();
+  if (!window.gsap || reduceMotion.matches) {
+    apply();
+    if (window.gsap) gsap.set(cards, {clearProps:"transform,opacity"});
+    refresh();
+    return;
+  }
+  filterTl = gsap.timeline()
+    .to(cards.filter(c => !c.hidden), {y:-16, scale:.95, opacity:0, duration:.18, stagger:.025, ease:"power2.in", overwrite:true})
+    .add(() => {
+      apply();
+      const shown = cards.filter(c => !c.hidden);
+      shown.forEach(c => reveals.get(c)?.progress(1));
+      refresh();
+      gsap.fromTo(shown, {y:32, scale:.94, opacity:0},
+        {y:0, scale:1, opacity:1, duration:.35, stagger:.06, ease:"power3.out", overwrite:true, clearProps:"transform,opacity"});
+    });
 });
 
 /* Inquiry form -> Google Sheet (same field names as the current site) */
@@ -112,10 +133,10 @@ if (window.gsap && window.ScrollTrigger) {
     /* ST MARKER 1: main pin. Add markers:true below to debug. */
     const tl = gsap.timeline({
       defaults:{ease:"none"},
-      scrollTrigger:{trigger:story, start:"top top", end:"+=420%", pin:true, scrub:0.6, anticipatePin:1, invalidateOnRefresh:true}
+      scrollTrigger:{trigger:story, start:"top top", end:() => "+=" + story.offsetHeight * 4.2, pin:true, pinSpacing:true, scrub:1, anticipatePin:1, invalidateOnRefresh:true}
     });
-    /* ST MARKER 2: hero plate spins up, then the round forest-green wipe */
-    tl.to(".plate", {rotation:100, scale:1.18, duration:1})
+    /* ST MARKER 2: hero plate grows and lifts while the forest-green wipe opens */
+    tl.to(".plate", {scale:1.1, yPercent:-6, duration:1})
       .to(".hero h1 span:first-child", {xPercent:-60, opacity:0, duration:.8}, 0)
       .to(".hero h1 span:last-child", {xPercent:60, opacity:0, duration:.8}, 0)
       .to(".micro", {opacity:0, duration:.4}, 0)
@@ -124,9 +145,10 @@ if (window.gsap && window.ScrollTrigger) {
       .add("stage1")
       .to(bars[0], {"--p":1, duration:1})
       .fromTo(stages[0].querySelector("img"), {scale:1.35}, {scale:1, duration:1}, "<")
-      .fromTo(stages[0].querySelector("h2"), {x:-60}, {x:0, duration:.5}, "<")
+      .fromTo(stages[0].querySelector("h2"), {x:-18, opacity:0}, {x:0, opacity:1, duration:.4}, "<")
     /* ST MARKER 4: stage 2 pressing (image presses down into view) */
       .to(stages[0], {autoAlpha:0, yPercent:-8, duration:.3})
+      .to(stages[0].querySelector("figure"), {clipPath:"inset(0% 0% 100% 0%)", duration:.3}, "<")
       .fromTo(stages[1], {autoAlpha:0}, {autoAlpha:1, duration:.3})
       .fromTo(stages[1].querySelector("figure"), {clipPath:"inset(0% 0% 100% 0%)"}, {clipPath:"inset(0% 0% 0% 0%)", duration:.6}, "<")
       .fromTo(stages[1].querySelector("h2"), {scaleY:1.8, transformOrigin:"bottom"}, {scaleY:1, duration:.6}, "<")
@@ -156,7 +178,9 @@ if (window.gsap && window.ScrollTrigger) {
     gsap.from(".tabs button", {x:80, opacity:0, stagger:.06, duration:.5, ease:"back.out(1.6)", scrollTrigger:once(".tabs", "top 92%")});
     gsap.utils.toArray(".card").forEach((card, i) => {
       const img = card.querySelector("img");
-      gsap.timeline({scrollTrigger:once(card, "top 82%")})
+      const reveal = gsap.timeline({scrollTrigger:once(card, "top 82%")});
+      reveals.set(card, reveal);
+      reveal
         .fromTo(img, {clipPath:"circle(12% at 50% 50%)", scale:1.25, rotation:i % 2 ? 6 : -6},
                      {clipPath:"circle(80% at 50% 50%)", scale:1, rotation:0, duration:1, ease:"power3.out", clearProps:"clipPath,transform"})
         .from(card.querySelectorAll("h3, .note, .row"), {x:i % 2 ? 50 : -50, opacity:0, stagger:.1, duration:.5}, .25);
@@ -172,7 +196,12 @@ if (window.gsap && window.ScrollTrigger) {
     /* ST MARKER 9: contact buttons pop in */
     gsap.from(".direct a", {scale:.6, opacity:0, stagger:.12, duration:.5, ease:"back.out(2)", scrollTrigger:once(".direct", "top 96%")});
   });
-  window.addEventListener("load", () => ScrollTrigger.refresh());
+  /* Re-measure once webfonts and images are in (grouped so it runs once per burst) */
+  let timer;
+  const remeasure = () => { clearTimeout(timer); timer = setTimeout(() => ScrollTrigger.refresh(), 200); };
+  if (document.fonts) document.fonts.ready.then(remeasure);
+  document.querySelectorAll("img").forEach(img => img.complete || img.addEventListener("load", remeasure, {once:true}));
+  window.addEventListener("load", remeasure);
 }
 
 /* "Our Process" link lands on stage 1 inside the pinned story */
@@ -180,11 +209,11 @@ document.querySelector('.nav a[href="#process"]').addEventListener("click", e =>
   if (!storyTrigger) return;
   e.preventDefault();
   const tl = storyTrigger.animation;
-  window.scrollTo({top: storyTrigger.start + (storyTrigger.end - storyTrigger.start) * ((tl.labels.stage1 + .3) / tl.duration()), behavior:"smooth"});
+  window.scrollTo({top: storyTrigger.start + (storyTrigger.end - storyTrigger.start) * ((tl.labels.stage1 + .6) / tl.duration()), behavior:scrollStyle()});
 });
 document.querySelectorAll('.nav a:not([href="#process"]), .brand').forEach(a => a.addEventListener("click", e => {
   e.preventDefault();
   const t = a.getAttribute("href");
-  if (t === "#top") window.scrollTo({top:0, behavior:"smooth"});
-  else $(t).scrollIntoView({behavior:"smooth"});
+  if (t === "#top") window.scrollTo({top:0, behavior:scrollStyle()});
+  else $(t).scrollIntoView({behavior:scrollStyle()});
 }));
